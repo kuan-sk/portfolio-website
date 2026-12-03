@@ -38,7 +38,7 @@ const allPhotos = [
 
 function getPhotoPath(photo, thumb) {
   const base = 'assets/photos/';
-  if (thumb) return base + 'thumbnails/' + photo.file;
+  if (thumb) return base + 'thumbnails/' + photo.cat + '/' + photo.file;
   return base + photo.cat + '/' + photo.file;
 }
 
@@ -172,15 +172,31 @@ window.playVideo = function(videoId, btn) {
 };
 
 /* ========== Scroll Animation ========== */
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.style.opacity = '1';
-      entry.target.style.transform = 'translateY(0)';
-    }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-document.querySelectorAll('.fade-up').forEach(el => {
-  observer.observe(el);
-});
+  document.querySelectorAll('.fade-up').forEach(el => {
+    observer.observe(el);
+  });
+} else {
+  // 老浏览器兜底：直接全部显示
+  document.querySelectorAll('.fade-up').forEach(el => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  });
+}
+
+// 最终保险：3秒后无论什么情况，强制显示所有内容，避免白屏
+setTimeout(() => {
+  document.querySelectorAll('.fade-up').forEach(el => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  });
+}, 3000);
